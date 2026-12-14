@@ -1,0 +1,7 @@
+entity: Parcel
+global: true
+persistent: false
+vars:
+  holder: {type: int64, tag: 1} # tug entity ID, zero when free
+  epoch: {type: uint64, tag: 2} # advances on every link change
+  rest_length: {type: int32, tag: 3} # spring setting in logical pixels

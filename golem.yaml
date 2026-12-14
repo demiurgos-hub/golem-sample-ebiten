@@ -1,0 +1,16 @@
+simulation:
+  dimensions: 2
+proto:
+  package: yard
+  out: internal/gen/entities.proto
+integrations:
+  go-server:
+    out: internal/gen/server
+    package: server
+  go-client:
+    out: internal/gen/protocol
+    package: protocol
+  ebiten:
+    out: internal/gen/bridge
+    package: bridge
+    protocol_import: golem-sample-ebiten/internal/gen/protocol

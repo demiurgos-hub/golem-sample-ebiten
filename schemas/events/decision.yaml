@@ -1,0 +1,6 @@
+event: Decision
+target: session
+fields:
+  seq: {type: uint64, tag: 1}
+  result: {type: string, tag: 2}
+  epoch: {type: uint64, tag: 3}

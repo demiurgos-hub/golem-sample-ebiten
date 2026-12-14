@@ -1,0 +1,8 @@
+entity: Drone
+tag: 6 # preserve the previous Parcel, Tug and removal tags
+global: true
+persistent: false
+vars:
+  heading: {type: float, tag: 1}
+  target: {type: int64, tag: 2} # tug being inspected, zero on patrol
+  scan_tick: {type: int32, tag: 3} # zero while approaching

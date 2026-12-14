@@ -1,0 +1,8 @@
+command: Winch
+target: entity
+entity_type: Tug
+fields:
+  parcel: {type: int64, tag: 2}
+  epoch: {type: uint64, tag: 3}
+  direction: {type: sint32, tag: 4} # -1 reel in, 0 stop, +1 pay out
+  seq: {type: uint64, tag: 5}

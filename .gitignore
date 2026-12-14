@@ -1,0 +1,22 @@
+# Browser bundle staged by cmd/demo
+/web/dist/
+*.wasm
+
+# Native builds and Go test output
+/art
+/client
+/demo
+/server
+*.exe
+*.test
+/coverage.out
+
+# Local workspace, logs and the README capture example
+/.local/
+go.work*
+*.log
+/tow.png
+
+# Desktop metadata
+.DS_Store
+Thumbs.db

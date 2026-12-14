@@ -1,0 +1,7 @@
+command: Steer
+target: entity
+entity_type: Tug
+fields:
+  x: {type: float, tag: 2}
+  y: {type: float, tag: 3}
+  seq: {type: uint64, tag: 4}

@@ -1,0 +1,7 @@
+entity: Tug
+global: true
+persistent: false
+vars:
+  mine: {type: bool, tag: 1, visibility: owner}
+  heading: {type: float, tag: 2}
+  thrust: {type: bool, tag: 3}

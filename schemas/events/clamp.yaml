@@ -1,0 +1,5 @@
+event: Clamp
+target: entity
+entity_type: Parcel
+fields:
+  epoch: {type: uint64, tag: 2}

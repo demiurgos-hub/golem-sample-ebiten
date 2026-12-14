@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Orbit Yard · Golem Dispatch / 04</title>
+<style>
+html,body { margin:0; height:100%; overflow:hidden; background:#071220; color:#fff1d0 }
+canvas { image-rendering:pixelated }
+#status { position:absolute; inset:45% 10% auto; text-align:center; font:16px monospace; z-index:1; white-space:pre-wrap; pointer-events:none }
+</style>
+<body>
+<div id="status">GOLEM DISPATCH / 04 · Loading Orbit Yard…</div>
+<script src="wasm_exec.js"></script>
+<script>
+(async () => {
+  const status = document.getElementById("status");
+  try {
+    const go = new Go();
+    const response = await fetch("yard.wasm");
+    if (!response.ok) throw Error("yard.wasm HTTP " + response.status);
+    const { instance } = await WebAssembly.instantiate(await response.arrayBuffer(), go.importObject);
+    status.textContent = "";
+    await go.run(instance);
+    status.textContent = "Orbit Yard stopped. Reload to reconnect.";
+  } catch (error) {
+    status.textContent = "Orbit Yard could not start. " + error;
+  }
+})();
+</script>
+</body>
+</html>
