@@ -6,9 +6,11 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	_sync "sync"
 	"time"
 
 	"github.com/demiurgos-hub/golem-engine/golem"
+	_pb "github.com/demiurgos-hub/golem-engine/golem/pb"
 	"github.com/demiurgos-hub/golem-engine/golem/snapshot"
 )
 
@@ -31,7 +33,7 @@ func NewServer(cfg golem.ServerConfig) (*golem.Server, *Runtime) {
 
 // NewRuntime attaches generated serializers and helpers to srv.
 func NewRuntime(srv *golem.Server) *Runtime {
-	srv.SetRemovalSerializer(MarshalEntityRemoved)
+	srv.SetRemovalAppender(appendEntityRemoved)
 	rt := &Runtime{Server: srv}
 	rt.Commands = NewCommandRouter(srv)
 	rt.Events = NewEventBroadcaster(srv)
@@ -182,6 +184,13 @@ func RegisterTugWrapper(fn func(*SyncedTug) golem.Entity) {
 	restoreTugWrapper = fn
 }
 
+func appendEntityRemoved(dst []byte, entityID int64, revision uint64) []byte {
+	start := len(dst)
+	msg := EntityRemoved{EntityId: entityID, Revision: revision}
+	dst = msg.golemAppendMarshal(append(dst, 0, 0))
+	return _pb.PatchFramedHeader(dst, start, _golemEntityTagEntityRemoved)
+}
+
 // MarshalEntityRemoved returns a serialized EntityUpdate containing an EntityRemoved payload.
 func MarshalEntityRemoved(entityID int64, revision uint64) ([]byte, error) {
 	msg := &EntityUpdate{
@@ -293,11 +302,7 @@ func (r *CommandRouter) Dispatch(senderID int64, data []byte) error {
 	}
 	switch p := msg.Payload.(type) {
 	case *ClientMessage_SteerCommand:
-		owner, ok := r.srv.Owner(p.SteerCommand.EntityId)
-		if !ok || owner != senderID {
-			return nil
-		}
-		raw, ok := r.srv.Get(p.SteerCommand.EntityId)
+		raw, ok := r.srv.OwnedEntity(p.SteerCommand.EntityId, senderID)
 		if !ok {
 			return nil
 		}
@@ -313,11 +318,7 @@ func (r *CommandRouter) Dispatch(senderID int64, data []byte) error {
 			r.onSteer(senderID, entity, p.SteerCommand)
 		}
 	case *ClientMessage_TowCommand:
-		owner, ok := r.srv.Owner(p.TowCommand.EntityId)
-		if !ok || owner != senderID {
-			return nil
-		}
-		raw, ok := r.srv.Get(p.TowCommand.EntityId)
+		raw, ok := r.srv.OwnedEntity(p.TowCommand.EntityId, senderID)
 		if !ok {
 			return nil
 		}
@@ -333,11 +334,7 @@ func (r *CommandRouter) Dispatch(senderID int64, data []byte) error {
 			r.onTow(senderID, entity, p.TowCommand)
 		}
 	case *ClientMessage_WinchCommand:
-		owner, ok := r.srv.Owner(p.WinchCommand.EntityId)
-		if !ok || owner != senderID {
-			return nil
-		}
-		raw, ok := r.srv.Get(p.WinchCommand.EntityId)
+		raw, ok := r.srv.OwnedEntity(p.WinchCommand.EntityId, senderID)
 		if !ok {
 			return nil
 		}
@@ -430,6 +427,13 @@ func (r *CommandRouter) BindAllHandlers(onError CommandErrorHandler) {
 	r.BindReliableOrderedHandler(onError)
 }
 
+var _golemEventBufPool = _sync.Pool{
+	New: func() any {
+		b := make([]byte, 0, 256)
+		return &b
+	},
+}
+
 // EventBroadcaster sends typed server events to connected clients on each
 // event's schema delivery lane, through the server event APIs so space
 // switches keep the events ordered behind their transitions.
@@ -446,9 +450,16 @@ func NewEventBroadcaster(srv *golem.Server) *EventBroadcaster {
 
 // BroadcastClamp sends a Clamp event for the given entity.
 func (_b *EventBroadcaster) BroadcastClamp(entityID int64, epoch uint64) error {
-	_evt := &ClampEvent{EntityId: entityID, Epoch: epoch}
-	_se := &ServerEvent{Payload: &ServerEvent_ClampEvent{ClampEvent: _evt}}
-	_data := _se.Marshal()
+	_evt := ClampEvent{EntityId: entityID, Epoch: epoch}
+	_bp := _golemEventBufPool.Get().(*[]byte)
+	_inner := _evt.golemAppendMarshal((*_bp)[:0])
+	_n := len(_inner)
+	_env := _pb.AppendFramedMessage(_inner, _golemEventTagClampEvent, _inner)
+	_data := _env[_n:]
+	defer func() {
+		*_bp = _env[:0]
+		_golemEventBufPool.Put(_bp)
+	}()
 	if _err := _b.srv.BroadcastServerEvent(golem.EventStream, _data); _err != nil {
 		return _err
 	}
@@ -457,7 +468,14 @@ func (_b *EventBroadcaster) BroadcastClamp(entityID int64, epoch uint64) error {
 
 // SendDecision sends a Decision event to a single session.
 func (_b *EventBroadcaster) SendDecision(sessionID int64, seq uint64, result string, epoch uint64) error {
-	_evt := &DecisionEvent{Seq: seq, Result: result, Epoch: epoch}
-	_se := &ServerEvent{Payload: &ServerEvent_DecisionEvent{DecisionEvent: _evt}}
-	return _b.srv.SendServerEvent(sessionID, golem.EventStream, _se.Marshal())
+	_evt := DecisionEvent{Seq: seq, Result: result, Epoch: epoch}
+	_bp := _golemEventBufPool.Get().(*[]byte)
+	_inner := _evt.golemAppendMarshal((*_bp)[:0])
+	_n := len(_inner)
+	_env := _pb.AppendFramedMessage(_inner, _golemEventTagDecisionEvent, _inner)
+	_data := _env[_n:]
+	_err := _b.srv.SendServerEvent(sessionID, golem.EventStream, _data)
+	*_bp = _env[:0]
+	_golemEventBufPool.Put(_bp)
+	return _err
 }

@@ -87,7 +87,7 @@ Stop the demo, run `go test ./internal/sim`, restart `go run ./cmd/demo`, reload
 
 ### Regenerate and verify
 
-[go.mod](go.mod) pins Golem Engine and its bake tool at v0.4.0 and Ebitengine at v2.9.9. After editing [schemas](schemas) or [golem.yaml](golem.yaml), run `go tool golem-bake` from the repository root. Commit the generated [server](internal/gen/server), [client protocol](internal/gen/protocol) and [Ebitengine bridges](internal/gen/bridge) together. Rebuild both clients.
+[go.mod](go.mod) pins Golem Engine and its bake tool at v0.4.1 and Ebitengine at v2.9.9. After editing [schemas](schemas) or [golem.yaml](golem.yaml), run `go tool golem-bake` from the repository root. Commit the generated [server](internal/gen/server), [client protocol](internal/gen/protocol) and [Ebitengine bridges](internal/gen/bridge) together. Rebuild both clients.
 
 ```sh
 go mod download
@@ -116,4 +116,4 @@ Orbit Yard is station 04 in **Golem Dispatch**, following [Sluice Vault](https:/
 
 To capture a frame like [the screenshot above](docs/showcase.png), launch the native observer with `go run ./cmd/client -capture tow.png`. Latch in the browser and thrust away. The native client saves a 1280×720 PNG when the line stretches under thrust. **F9** overwrites the file.
 
-[Golem Engine v0.4.0](https://github.com/demiurgos-hub/golem-engine/blob/v0.4.0/LICENSE) and [Ebitengine v2.9.9](https://github.com/hajimehoshi/ebiten/blob/v2.9.9/LICENSE) use Apache-2.0. The demo stages `wasm_exec.js` from the installed [Go toolchain](https://go.dev/LICENSE) under its BSD-style license.
+[Golem Engine v0.4.1](https://github.com/demiurgos-hub/golem-engine/blob/v0.4.1/LICENSE) and [Ebitengine v2.9.9](https://github.com/hajimehoshi/ebiten/blob/v2.9.9/LICENSE) use Apache-2.0. The demo stages `wasm_exec.js` from the installed [Go toolchain](https://go.dev/LICENSE) under its BSD-style license.

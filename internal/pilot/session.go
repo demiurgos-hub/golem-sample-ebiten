@@ -9,7 +9,7 @@ import (
 	"golem-sample-ebiten/internal/gen/protocol"
 )
 
-// In v0.4.0 GameClient can call Clear from a transport goroutine while
+// GameClient can call Clear from a transport goroutine while
 // dispatching the final update. Protect both generated managers together.
 // This yard uses stream replication, so there is no compact resync callback.
 type inbox struct {
